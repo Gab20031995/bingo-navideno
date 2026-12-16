@@ -73,6 +73,48 @@ label{display:block;font-weight:700;margin:0 0 6px}
 .note{font-size:14px;color:var(--muted);margin:10px 0 0}
 .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s linear}
 select:focus-visible{outline:3px solid var(--gold)}
+
+/* toast */
+#toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:8;display:grid;gap:8px;justify-items:center;pointer-events:none}
+#toasts div{background:var(--snow);color:var(--ink);padding:10px 18px;border-radius:99px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:tin .3s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(12px)}}
+/* projection */
+body.proj main{max-width:none;padding:2vh 2.5vw}
+body.proj header{display:none}
+#vProj{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;gap:2vh 2.5vw;height:96vh}
+.pTop{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:2vw}
+.pTop h1{font-size:clamp(40px,6vw,110px)}
+.pMode{display:flex;align-items:center;gap:1.2vw;background:var(--bg2);padding:1vh 1.6vw;border-radius:2vh;font:900 clamp(18px,2vw,40px)/1.1 Nunito}
+.pMode svg{width:clamp(50px,5vw,96px);height:auto}
+.pLeft{display:grid;justify-items:center;align-content:center;gap:2.5vh}
+.pBallWrap{position:relative;width:min(30vw,52vh);aspect-ratio:1}
+.pBallWrap svg.ring{position:absolute;inset:-4%;width:108%;height:108%;transform:rotate(-90deg)}
+.pBall{position:absolute;inset:6%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 78% 22%,rgba(255,255,255,.7) 0 6%,transparent 7%),radial-gradient(circle,#fffdf8 0 55%,var(--red) 56%);box-shadow:0 3vh 6vh rgba(0,0,0,.45);color:var(--ink);font:900 min(13vw,22vh)/1 Nunito}
+.pBall.spin{animation:drop 1s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{0%{transform:translateY(-60vh) rotate(-540deg) scale(.4);opacity:0}60%{opacity:1}100%{transform:none}}
+.pRecent{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap}
+.pRecent span{width:min(5vw,9vh);aspect-ratio:1;border-radius:50%;background:var(--snow);color:var(--ink);display:grid;place-items:center;font:900 min(2.2vw,4vh)/1 Nunito;border:.5vh solid #1b6b4a}
+.pRecent span:first-child{border-color:var(--gold)}
+.pInfo{font:700 clamp(16px,1.6vw,32px)/1.3 Nunito;color:var(--muted);text-align:center}
+.pBoard{display:grid;grid-template-columns:auto repeat(15,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:.8vh;align-self:stretch;background:var(--bg2);padding:2vh;border-radius:3vh}
+.pBoard .l{font:700 min(4vw,7vh)/1 "Mountains of Christmas";color:var(--gold);display:grid;place-items:center;padding:0 1vw}
+.pBoard span{border-radius:1vh;display:grid;place-items:center;background:rgba(255,255,255,.06);color:rgba(255,255,255,.35);font:900 min(2.4vw,4.4vh)/1 Nunito;transition:background .4s,color .4s,transform .4s}
+.pBoard span.c{background:var(--gold);color:var(--ink)}
+.pBoard span.last{background:var(--red);color:#fff;transform:scale(1.15);box-shadow:0 0 0 .5vh var(--gold)}
+.pBottom{grid-column:1/3;display:flex;align-items:center;gap:2vw;background:var(--bg2);border-radius:2.5vh;padding:1.5vh 2vw}
+#qr{background:#fff;padding:.8vh;border-radius:1vh;flex:none}#qr img,#qr canvas{display:block;width:min(9vw,14vh)!important;height:auto!important}
+.pJoin{font:900 clamp(18px,2vw,40px)/1.2 Nunito}.pJoin small{display:block;font-weight:700;color:var(--gold);font-size:.8em;overflow-wrap:anywhere}
+.pPlayers{margin-left:auto;text-align:right;font:900 clamp(18px,2vw,40px)/1.1 Nunito}.pPlayers b{display:block;font-size:2em;color:var(--gold)}
+.pBtns{display:flex;gap:1vw}
+#pWin{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(10,46,34,.9);text-align:center}
+#pWin h2{font:700 min(14vw,24vh)/1 "Mountains of Christmas";color:var(--gold);margin:0;text-shadow:0 .6vh 0 var(--red2);animation:pulse 1s infinite alternate}
+#pWin p{font:900 min(5vw,8vh)/1.2 Nunito;margin:2vh 0 0}
+#pWin .sub2{font-size:min(3vw,5vh);color:var(--muted);font-weight:700}
+#pClaim{position:fixed;top:3vh;left:50%;transform:translateX(-50%);z-index:6;background:var(--red);color:#fff;font:900 min(3vw,5vh)/1.2 Nunito;padding:1.5vh 3vw;border-radius:99px;box-shadow:0 1vh 3vh rgba(0,0,0,.4)}
+@keyframes pulse{to{transform:scale(1.08)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media(max-width:800px){#vProj{grid-template-columns:minmax(0,1fr);height:auto}.pTop,.pBottom{grid-column:1}.pBallWrap{width:70vw}}
+@media(prefers-reduced-motion:reduce){.pBall.spin,#pWin h2{animation:none}}
 @media(prefers-reduced-motion:reduce){#snow{display:none}.bar i{transition:none}}
 </style>
 </head>
@@ -112,6 +154,10 @@ select:focus-visible{outline:3px solid var(--gold)}
       <button class="red" id="btnBingo" style="font-size:20px;min-height:56px;padding:0 34px">¡BINGO!</button>
       <button class="ghost" id="btnOut">Cambiar nombre</button>
     </div>
+    <div class="seg" role="group" aria-label="Cómo marcar" style="max-width:420px;margin:14px auto 0">
+      <button id="mkHand" aria-pressed="true">Marco yo los números</button>
+      <button id="mkAuto" aria-pressed="false">Que se marquen solos</button>
+    </div>
     <div class="msg hide" id="pMsg"></div>
   </div>
   <div class="panel">
@@ -129,11 +175,29 @@ select:focus-visible{outline:3px solid var(--gold)}
   </div>
 </section>
 
+
+<!-- Pantalla para proyectar -->
+<section id="vProj" class="hide">
+  <div class="pTop"><h1>Bingo Navideño</h1><div class="pMode"><span id="pPat"></span><span id="pModeTxt">Gana con línea</span></div></div>
+  <div class="pLeft">
+    <div class="pBallWrap"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/><circle id="pRing" cx="50" cy="50" r="47" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg><div class="pBall" id="pBall">—</div></div>
+    <div class="pRecent" id="pRecent"></div>
+    <div class="pInfo" id="pInfo">Esperando que empiece el juego…</div>
+  </div>
+  <div class="pBoard" id="pBoard"></div>
+  <div class="pBottom">
+    <div id="qr"></div>
+    <div class="pJoin">¡Escaneá y jugá!<small id="pUrl"></small></div>
+    <div class="pBtns"><button class="ghost" id="pVoice">Activar voz</button><button class="ghost" id="pFull">Pantalla completa</button></div>
+    <div class="pPlayers"><b id="pCountP">0</b>jugadores</div>
+  </div>
+</section>
 <!-- Anfitrión -->
 <section id="vHost" class="hide" style="margin-top:18px">
   <div class="grid2">
     <div class="panel">
       <h2>Cantor automático (solo anfitrión)</h2>
+      <p style="margin:0 0 10px"><a id="projLink" href="#pantalla" target="_blank" style="color:var(--gold);font-weight:900">Abrir la pantalla para proyectar</a></p>
       <p class="note" style="margin:0 0 12px">El sistema canta solo: al iniciar, sale una bolita cada tantos segundos para todos a la vez. Dejá esta página abierta durante el juego: desde aquí se revisan los bingos y el juego se pausa solo cuando alguien gana.</p>
       <div class="row">
         <button class="red" id="btnPlay" style="font-size:18px;min-height:56px">Iniciar juego</button>
@@ -171,9 +235,14 @@ select:focus-visible{outline:3px solid var(--gold)}
 </section>
 </main>
 
+<div id="toasts" aria-live="polite"></div>
+<div id="pWin" class="hide"><div><h2>¡BINGO!</h2><p id="pWinName"></p><p class="sub2" id="pWinTxt"></p></div></div>
+<div id="pClaim" class="hide"></div>
+<canvas id="confetti" class="hide"></canvas>
 <div class="bigwin hide" id="bigwin"><div><h3 id="bwTitle">¡Bingo!</h3><p id="bwTxt"></p><button class="red" id="bwOk">Listo</button></div></div>
 
 <script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -213,6 +282,8 @@ function check(grid,has,mode){
 
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const isHost=hash(location.hash.slice(1))===HOST_HASH;
+const isProj=location.hash==='#pantalla';if(isProj)document.body.classList.add('proj');
+let projVoice=false,lastShown=0;
 let S={name:'',marks:{}};
 let C={round:1,mode:'linea',seed:1,base:0,since:null,ivl:10,winners:[],v:0};
 let G={round:1,called:[],mode:'linea'};
@@ -234,11 +305,13 @@ function renderCard(el,name,round,opts){
    grid.map((n,i)=>n===0?`<button class="cell free on${win.has(i)?' win':''}" disabled aria-label="Casilla libre">${STAR}</button>`:
     `<button class="cell${has(n)?' on':''}${calledSet.has(n)?' called':''}${win.has(i)?' win':''}" data-n="${n}" ${opts.click?'':'disabled'} aria-pressed="${has(n)}">${n}</button>`).join('')+`</div>`;
   return{grid,res}}
-const playerHas=n=>G.called.includes(n)||!!S.marks[n];
+let auto=!!store.get('bingo-auto');
+const playerHas=n=>!!S.marks[n]||(auto&&G.called.includes(n));
 const marksKey=()=>'bingo-marks-'+norm(S.name)+'-'+G.round;
 const roundWinners=()=>C.winners.filter(w=>w.round===C.round);
 
 function render(){
+  if(isProj){renderProj();return}
   $('vReg').classList.toggle('hide',isHost||!!S.name);
   $('vGame').classList.toggle('hide',!isHost&&!S.name);
   $('vGame').firstElementChild.classList.toggle('hide',isHost);
@@ -246,8 +319,8 @@ function render(){
   if(S.name&&!isHost)renderCard($('card'),S.name,G.round,{has:playerHas,click:true,showWin:false});
   const last=G.called[G.called.length-1];
   $('lastBall').className='ball'+(last?'':' empty');
-  $('lastBall').innerHTML=last?`<div><small>${letter(last)}</small><b>${last}</b></div>`:`<div><small>¡Ya</small><b>—</b><small>casi!</small></div>`;
-  $('recent').innerHTML=G.called.slice(-6,-1).reverse().map(n=>`<span class="mini">${letter(n)}${n}</span>`).join('');
+  $('lastBall').innerHTML=last?`<div><b>${last}</b></div>`:`<div><small>¡Ya</small><b>—</b><small>casi!</small></div>`;
+  $('recent').innerHTML=G.called.slice(-6,-1).reverse().map(n=>`<span class="mini">${n}</span>`).join('');
   $('cnt').textContent=G.called.length+' de 75 cantados';
   $('modePill').textContent='Gana con: '+MODES[modeOf(G.mode)].desc;$('patPrev').innerHTML=patternSvg(G.mode);
   const cs=new Set(G.called);
@@ -255,7 +328,7 @@ function render(){
   const w=roundWinners();
   $('liveNote').textContent=!live?'Conectando con el juego… Si tarda, revisá tu internet. Mientras tanto podés marcar tu cartón tocando los números.':
     w.length&&!C.since?'¡Hay ganador! Esperá la próxima partida.':
-    C.since?(G.called.length>=75?'Salieron las 75 bolitas.':`En vivo: sale una bolita cada ${C.ivl} segundos y se marca sola en tu cartón.`):(C.base?'Juego en pausa.':'Esperando que empiece el juego…');
+    C.since?(G.called.length>=75?'Salieron las 75 bolitas.':`En vivo: sale una bolita cada ${C.ivl} segundos. `+(auto?'Los números se marcan solos en tu cartón.':'Tocá el número en tu cartón para marcarlo.')):(C.base?'Juego en pausa.':'Esperando que empiece el juego…');
   $('status').textContent=(live?'En vivo':'Conectando…')+' · Ronda '+G.round+(isHost?' · Anfitrión':'');
   if(isHost){
     $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-pressed="${C.mode===k}">${m.label}</button>`).join('');
@@ -277,8 +350,8 @@ function onMsg(topic,buf){let d;try{d=JSON.parse(buf.toString())}catch(e){return
   const t=topic.slice(T.length);
   if(t==='state'){if(+d.v>=C.v||!gotState){applyState(d)}}
   else if(t==='tick'&&!isHost&&Number.isFinite(+d.t)){offset=+d.t-Date.now()}
-  else if(t==='hello'&&isHost&&typeof d.name==='string'&&d.name.length<=40&&typeof d.id==='string'){players.set(d.id.slice(0,20),{name:d.name.trim(),t:Date.now()});store.set('bingo-host-players',Object.fromEntries(players));render()}
-  else if(t==='claim'&&isHost&&typeof d.name==='string')onClaim(d.name.slice(0,40),+d.round);
+  else if(t==='hello'&&(isHost||isProj)&&typeof d.name==='string'&&d.name.length<=40&&typeof d.id==='string'){const id=d.id.slice(0,20);const known=players.has(id)&&players.get(id).t>Date.now()-75000;players.set(id,{name:d.name.trim(),t:Date.now()});if(isHost)store.set('bingo-host-players',Object.fromEntries(players));if(isProj&&!known)toast(`¡${d.name.trim()} se unió al juego!`);render()}
+  else if(t==='claim'&&typeof d.name==='string'){if(isHost)onClaim(d.name.slice(0,40),+d.round,Array.isArray(d.marks)?d.marks.map(Number):null);if(isProj)projClaim(d.name.slice(0,40))}
   else if(t==='reply'&&!isHost&&typeof d.name==='string'&&norm(d.name)===norm(S.name)&&d.round===G.round&&!d.ok){const m=$('pMsg');m.classList.remove('hide');m.className='msg bad';m.textContent='El sistema revisó tu cartón y todavía no es bingo. ¡Seguí jugando!'}
 }
 function applyState(d){const oldRound=G.round;gotState=true;
@@ -288,10 +361,14 @@ function applyState(d){const oldRound=G.round;gotState=true;
   if(!isHost&&Number.isFinite(+d.t))offset=+d.t-Date.now();
   G={round:C.round,mode:C.mode,called:order(C.seed).slice(0,countNow())};spoken=G.called.length;
   if(G.round!==oldRound&&S.name){S.marks=store.get(marksKey())||{};$('pMsg').classList.add('hide')}
-  showWinner();render()}
-let shownWin='';
-function showWinner(){const w=roundWinners();if(!w.length)return;const key=w.map(x=>x.name+x.round).join('|');if(key===shownWin)return;
-  const first=!shownWin;shownWin=key;if(first&&!S.name&&!isHost)return;
+  showWinner();loadedOnce=true;render()}
+let shownWin='',loadedOnce=false;
+function showWinner(){const w=roundWinners();if(!w.length){shownWin='';return}const key=w.map(x=>x.name+x.round).join('|');if(key===shownWin)return;
+  const first=!loadedOnce;shownWin=key;
+  if(isProj){if(first)return;const x=w[w.length-1];$('pWinName').textContent=x.name;$('pWinTxt').textContent='ganó con '+x.txt;$('pWin').classList.remove('hide');$('pClaim').classList.add('hide');confetti();
+    if(projVoice&&'speechSynthesis' in window){try{const u=new SpeechSynthesisUtterance('¡Bingo! Ganó '+x.name);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
+    setTimeout(()=>$('pWin').classList.add('hide'),12000);return}
+  if(first&&!S.name&&!isHost)return;
   const mine=w.some(x=>norm(x.name)===norm(S.name));
   $('bwTitle').textContent=mine?'¡Ganaste!':'¡Bingo!';
   $('bwTxt').textContent=w.map(x=>`${x.name} ganó con ${x.txt}.`).join(' ')+(mine?' ¡Felicidades!':'');
@@ -301,7 +378,7 @@ function connect(){
   for(const url of BROKERS){
     const c=mqtt.connect(url,{clientId:'bn_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:30});
     clients.push(c);
-    c.on('connect',()=>{c.subscribe([T+'state',T+'tick',T+'reply'].concat(isHost?[T+'hello',T+'claim']:[]),{qos:1});live=true;render();if(S.name&&!isHost)hello()});
+    c.on('connect',()=>{c.subscribe([T+'state',T+'tick',T+'reply'].concat(isHost||isProj?[T+'hello',T+'claim']:[]),{qos:1});live=true;render();if(S.name&&!isHost)hello()});
     c.on('message',onMsg);
     c.on('close',()=>{live=clients.some(x=>x.connected);render()});
     c.on('error',()=>{});
@@ -314,8 +391,8 @@ setInterval(hello,20000);
 // ---- host ----
 function pushState(patch){C={...C,...(patch||{}),v:Date.now()};store.set('bingo-host-state',C);pub('state',{...C,t:Date.now()},true);applyState({...C,t:Date.now()})}
 const pending=new Map();
-function onClaim(name,round){if(round!==C.round)return;
-  const tryIt=late=>{const called=order(C.seed).slice(0,countNow());const r=check(makeCard(name,C.round),n=>called.includes(n),C.mode);
+function onClaim(name,round,marks){if(round!==C.round)return;
+  const tryIt=late=>{const called=order(C.seed).slice(0,countNow());const r=check(makeCard(name,C.round),n=>called.includes(n)&&(!marks||marks.includes(n)),C.mode);
     if(r.win){if(roundWinners().some(w=>norm(w.name)===norm(name)))return;
       pushState({winners:[...C.winners,{name,txt:r.txt,round:C.round,count:called.length}],base:called.length,since:null})}
     else if(!late)setTimeout(()=>tryIt(true),1500);
@@ -343,29 +420,63 @@ if(isHost){
 // ---- player ----
 $('regForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nm').value.trim().replace(/\s+/g,' ');if(v.length<3){$('regNote').textContent='Escribí al menos nombre y apellido.';return}
   S.name=v;S.marks=store.get(marksKey())||{};store.set('bingo-name',v);render();hello()});
+const setAuto=v=>{auto=v;store.set('bingo-auto',v);$('mkAuto').setAttribute('aria-pressed',v);$('mkHand').setAttribute('aria-pressed',!v);render()};
+$('mkAuto').addEventListener('click',()=>setAuto(true));$('mkHand').addEventListener('click',()=>setAuto(false));
+$('mkAuto').setAttribute('aria-pressed',auto);$('mkHand').setAttribute('aria-pressed',!auto);
 $('btnOut').addEventListener('click',()=>{S.name='';S.marks={};store.set('bingo-name','');$('pMsg').classList.add('hide');render()});
 $('card').addEventListener('click',e=>{const b=e.target.closest('.cell[data-n]');if(!b)return;const n=+b.dataset.n;
-  if(G.called.includes(n))return;S.marks[n]=!S.marks[n];if(!S.marks[n])delete S.marks[n];store.set(marksKey(),S.marks);render()});
+  if(auto&&G.called.includes(n))return;
+  if(!S.marks[n]&&!G.called.includes(n)){toast(`El ${n} todavía no ha salido`);return}S.marks[n]=!S.marks[n];if(!S.marks[n])delete S.marks[n];store.set(marksKey(),S.marks);render()});
 $('btnBingo').addEventListener('click',()=>{
-  const grid=makeCard(S.name,G.round);const r=check(grid,n=>G.called.includes(n),G.mode);const m=$('pMsg');m.classList.remove('hide');
+  const grid=makeCard(S.name,G.round);const r=check(grid,n=>playerHas(n)&&G.called.includes(n),G.mode);const m=$('pMsg');m.classList.remove('hide');
   if(r.win){
     if(Date.now()-claimSent<3000)return;claimSent=Date.now();
-    pub('claim',{name:S.name,round:G.round});
-    m.className='msg ok';m.textContent=`¡Tenés ${r.txt}! El sistema está confirmando tu bingo…`;
+    pub('claim',auto?{name:S.name,round:G.round}:{name:S.name,round:G.round,marks:Object.keys(S.marks).map(Number).filter(n=>n>=1&&n<=75)});
+    m.className='msg ok';m.textContent=`¡Tenés ${r.txt}! El sistema está revisando tu cartón…`;
     renderCard($('card'),S.name,G.round,{has:playerHas,click:true,showWin:true})}
-  else{m.className='msg bad';m.textContent='Todavía no: necesitás '+MODES[modeOf(G.mode)].desc+' con números cantados.'}});
+  else{m.className='msg bad';m.textContent='Todavía no: necesitás '+MODES[modeOf(G.mode)].desc+' marcado con números que ya salieron.'}});
 $('bwOk').addEventListener('click',()=>$('bigwin').classList.add('hide'));
 
 // speech
 let spoken=0;
-function say(n){if(!$('speak').checked||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(letter(n)+' '+n);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
+function say(n){if(!(isProj?projVoice:$('speak').checked)||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(String(n));u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
 $('speak').addEventListener('change',()=>{spoken=G.called.length;if($('speak').checked&&G.called.length)say(G.called[G.called.length-1])});
 function tick(){const n=countNow();
   if(n!==G.called.length){G={...G,called:order(C.seed).slice(0,n)};render();if(n>spoken&&n-spoken<=2)say(G.called[n-1]);spoken=n}
+  if(isProj)$('pRing').style.strokeDashoffset=(295.3*(1-progress())).toFixed(1);
   $('barFill').style.width=(progress()*100).toFixed(1)+'%'}
 setInterval(tick,250);
 
-S.name=isHost?'':(store.get('bingo-name')||'');S.marks=S.name?store.get(marksKey())||{}:{};
+
+// ---- shared helpers / projection ----
+function toast(msg){const d=document.createElement('div');d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3500);while($('toasts').children.length>4)$('toasts').firstChild.remove()}
+function renderProj(){
+  ['vReg','vGame','vHost'].forEach(i=>$(i).classList.add('hide'));$('vProj').classList.remove('hide');
+  const last=G.called[G.called.length-1];
+  if(last!==lastShown){const b=$('pBall');b.textContent=last||'—';if(last){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin')}lastShown=last}
+  $('pRecent').innerHTML=G.called.slice(-9,-1).reverse().map(n=>`<span>${n}</span>`).join('');
+  $('pPat').innerHTML=patternSvg(G.mode);$('pModeTxt').textContent='Gana con '+MODES[modeOf(G.mode)].desc;
+  const cs=new Set(G.called);
+  $('pBoard').innerHTML=[...L].map((x,c)=>`<div class="l">${x}</div>`+Array.from({length:15},(_,k)=>{const n=c*15+k+1;return`<span class="${n===last?'last':cs.has(n)?'c':''}">${n}</span>`}).join('')).join('');
+  const w=roundWinners();
+  $('pInfo').textContent=!live?'Conectando…':w.length&&!C.since?'¡Tenemos ganador! Pronto empieza otra partida.':C.since?(G.called.length>=75?'Salieron las 75 bolitas':`Bolita ${G.called.length} de 75 · una cada ${C.ivl} s`):(C.base?'Juego en pausa':'Esperando que empiece el juego…');
+  const cut=Date.now()-75000;$('pCountP').textContent=[...players.values()].filter(p=>p.t>cut).length;
+}
+function projClaim(name){if(!isProj)return;const c=$('pClaim');c.textContent=`¡${name} cantó BINGO! Revisando el cartón…`;c.classList.remove('hide');clearTimeout(projClaim.t);projClaim.t=setTimeout(()=>c.classList.add('hide'),4000)}
+function confetti(){const cv=$('confetti');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.classList.remove('hide');cv.width=innerWidth;cv.height=innerHeight;const x=cv.getContext('2d');
+  const cols=['#c8102e','#f2c14e','#1b6b4a','#fffdf8'];const ps=Array.from({length:220},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,w:6+Math.random()*8,h:10+Math.random()*10,vy:2+Math.random()*4,vx:-2+Math.random()*4,r:Math.random()*6,vr:-.2+Math.random()*.4,c:cols[Math.floor(Math.random()*4)]}));
+  const end=Date.now()+9000;(function f(){x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y>cv.height&&Date.now()<end-2500){p.y=-20;p.x=Math.random()*cv.width}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(Date.now()<end)requestAnimationFrame(f);else{x.clearRect(0,0,cv.width,cv.height);cv.classList.add('hide')}})()}
+if(isProj){
+  const url=location.href.split('#')[0];$('pUrl').textContent=url.replace(/^https?:\/\//,'');
+  const mk=()=>{if(window.QRCode){try{new QRCode($('qr'),{text:url,width:256,height:256,colorDark:'#0d3b2c',colorLight:'#ffffff'})}catch(e){$('qr').classList.add('hide')}}else setTimeout(mk,500)};mk();
+  $('pVoice').addEventListener('click',()=>{projVoice=!projVoice;$('pVoice').textContent=projVoice?'Voz activada':'Activar voz';if(projVoice&&'speechSynthesis' in window){try{speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance('Voz activada'),{lang:'es-ES'}))}catch(e){}}});
+  $('pFull').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+  setInterval(render,10000);
+}
+if(isHost)$('projLink').href=location.pathname+'#pantalla';
+
+S.name=isHost||isProj?'':(store.get('bingo-name')||'');S.marks=S.name?store.get(marksKey())||{}:{};
 if(isHost){const saved=store.get('bingo-host-state');if(saved){C={...C,...saved};G={round:C.round,mode:C.mode,called:order(C.seed).slice(0,countNow())}}}
 render();connect();
 
