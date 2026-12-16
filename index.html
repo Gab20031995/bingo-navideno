@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo Navideño</title>
+<meta name="description" content="Bingo navideño en línea para jugar en grupo. Cada jugador escribe su nombre y recibe un cartón de 75 números; el anfitrión saca las bolitas y los números cantados aparecen en vivo y se marcan solos. Incluye validación de bingo por línea o cartón lleno, con un diseño de Navidad en verde, rojo y dorado con nieve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3b2c;--bg2:#0a2e22;--red:#c8102e;--red2:#9e0c24;--gold:#f2c14e;--snow:#fffdf8;--ink:#1d1a17;--muted:#b9d3c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--snow);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0 12px}
+h1{font:700 clamp(36px,7vw,56px)/1.05 "Mountains of Christmas",cursive;margin:0;color:var(--gold);text-shadow:0 2px 0 var(--red2)}
+h2{font:900 20px/1.2 Nunito,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:2px 0 0}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:0;font-weight:900;cursor:pointer;background:var(--gold);color:var(--ink)}
+button.red{background:var(--red);color:#fff}
+button.ghost{background:transparent;color:var(--snow);border:2px solid rgba(255,255,255,.35)}
+button:disabled{opacity:.5;cursor:default}.cell:disabled{opacity:1}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{min-height:48px;padding:0 14px;border-radius:12px;border:2px solid transparent;background:var(--snow);color:var(--ink);width:100%}
+.panel{background:var(--bg2);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.hide{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px;font-weight:700}
+.pill.live{background:#1f7a4d}
+/* card */
+.card{background:var(--snow);color:var(--ink);border-radius:22px;padding:14px;border:6px solid var(--red);box-shadow:0 0 0 4px var(--gold),0 14px 34px rgba(0,0,0,.35);max-width:520px;margin:0 auto}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 8px;flex-wrap:wrap}
+.card .who{font-weight:900;font-size:18px;overflow-wrap:anywhere}
+.card .code{font-size:13px;color:#6b5f55}
+.cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.hd{background:var(--red);color:#fff;text-align:center;font:700 clamp(24px,6vw,34px)/1.3 "Mountains of Christmas",cursive;border-radius:10px}
+.hd:nth-child(even){background:#1b6b4a}
+.cell{aspect-ratio:1;border-radius:12px;border:2px solid #e6dccf;background:#fff;color:var(--ink);font:900 clamp(20px,5.5vw,30px)/1 Nunito,sans-serif;display:grid;place-items:center;position:relative;padding:0;min-height:0}
+.cell.called{border-color:var(--gold)}
+.cell.on{background:var(--red);color:#fff;border-color:var(--red2)}
+.cell.on::after{content:"";position:absolute;inset:16%;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+.cell.free{background:#1b6b4a;border-color:#145238}
+.cell.win{box-shadow:0 0 0 4px var(--gold) inset}
+.cell svg{width:70%;height:70%}
+/* balls */
+.ball{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 78% 22%,rgba(255,255,255,.7) 0 7%,transparent 8%),radial-gradient(circle,#fffdf8 0 52%,var(--red) 53%);box-shadow:0 8px 20px rgba(0,0,0,.35);color:var(--ink);text-align:center;flex:none}
+.ball b{display:block;font:900 40px/1 Nunito,sans-serif}.ball small{display:block;font:700 16px/1 Nunito;color:var(--red)}
+.ball.empty{background:radial-gradient(circle,#efe8dc 0 52%,#5d6b64 53%)}
+.recent{display:flex;gap:8px;flex-wrap:wrap}
+.mini{width:46px;height:46px;border-radius:50%;background:var(--snow);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px;border:3px solid #1b6b4a}
+.board{display:grid;grid-template-columns:28px repeat(15,minmax(0,1fr));gap:3px;font-size:12px;margin-top:14px}
+.board .l{font:700 18px/1 "Mountains of Christmas";color:var(--gold);display:grid;place-items:center}
+.board span{aspect-ratio:1;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.45);font-weight:700}
+.board span.c{background:var(--gold);color:var(--ink)}
+.board span.last{background:var(--red);color:#fff}
+.msg{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700}
+.msg.ok{background:var(--gold);color:var(--ink)}
+.msg.bad{background:rgba(200,16,46,.35)}
+.bigwin{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(10,46,34,.85);padding:20px}
+.bigwin div{background:var(--snow);color:var(--ink);border-radius:24px;padding:28px;text-align:center;max-width:420px;border:6px solid var(--red);box-shadow:0 0 0 4px var(--gold)}
+.bigwin h3{font:700 54px/1 "Mountains of Christmas";color:var(--red);margin:0 0 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;max-height:340px}
+label{display:block;font-weight:700;margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
+.seg button{border-radius:0;background:transparent;color:var(--snow);flex:1 1 30%;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s linear}
+select:focus-visible{outline:3px solid var(--gold)}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+<header>
+  <div><h1>Bingo Navideño</h1><p class="sub" id="status">Conectando…</p></div>
+  <div class="row" id="hostToggle"></div>
+</header>
+
+<!-- Registro -->
+<section id="vReg" class="panel hero">
+  <form id="regForm">
+    <h2>¡Bienvenido al bingo de Navidad!</h2>
+    <p>Escribí tu nombre y apellido para recibir tu cartón. Si cerrás la página, entrá con el mismo nombre y te sale el mismo cartón.</p>
+    <label for="nm">Nombre y apellido</label>
+    <input id="nm" name="nm" autocomplete="name" maxlength="40" placeholder="Ej. María Jiménez" required>
+    <div class="row" style="margin-top:12px"><button type="submit" class="red">Recibir mi cartón</button></div>
+    <p class="note" id="regNote"></p>
+  </form>
+  <svg viewBox="0 0 300 300" aria-hidden="true">
+    <polygon points="150,22 158,44 182,44 163,58 170,80 150,67 130,80 137,58 118,44 142,44" fill="#f2c14e"/>
+    <polygon points="150,62 215,150 185,150 240,220 195,220 255,272 45,272 105,220 60,220 115,150 85,150" fill="#1b6b4a"/>
+    <rect x="135" y="272" width="30" height="22" fill="#6b3f22"/>
+    <g fill="#c8102e"><circle cx="128" cy="130" r="8"/><circle cx="178" cy="190" r="9"/><circle cx="110" cy="238" r="9"/><circle cx="200" cy="250" r="8"/></g>
+    <g fill="#f2c14e"><circle cx="165" cy="120" r="7"/><circle cx="120" cy="190" r="8"/><circle cx="160" cy="245" r="9"/></g>
+    <g font-family="Nunito" font-weight="900" font-size="12" text-anchor="middle" fill="#fff"><text x="128" y="134">B</text><text x="178" y="194">N</text><text x="110" y="242">G</text><text x="200" y="254">O</text></g>
+  </svg>
+</section>
+
+<!-- Juego -->
+<section id="vGame" class="grid2 hide">
+  <div>
+    <div class="card" id="card"></div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="red" id="btnBingo" style="font-size:20px;min-height:56px;padding:0 34px">¡BINGO!</button>
+      <button class="ghost" id="btnOut">Cambiar nombre</button>
+    </div>
+    <div class="msg hide" id="pMsg"></div>
+  </div>
+  <div class="panel">
+    <h2>Números cantados</h2>
+    <div class="row" style="gap:16px;align-items:center">
+      <div class="ball empty" id="lastBall"><div><small>¡Ya</small><b>—</b><small>casi!</small></div></div>
+      <div><div class="row" style="gap:8px"><span id="patPrev"></span><div class="pill" id="modePill">Modo: línea</div></div><p class="note" id="cnt">0 de 75</p><div class="recent" id="recent"></div></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="row" style="margin-top:12px">
+      <label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="speak" style="width:22px;min-height:22px"> Escuchar los números en voz alta</label>
+    </div>
+    <p class="note" id="liveNote"></p>
+  </div>
+</section>
+
+<!-- Anfitrión -->
+<section id="vHost" class="hide" style="margin-top:18px">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Cantor automático (solo anfitrión)</h2>
+      <p class="note" style="margin:0 0 12px">El sistema canta solo: al iniciar, sale una bolita cada tantos segundos para todos a la vez. Dejá esta página abierta durante el juego: desde aquí se revisan los bingos y el juego se pausa solo cuando alguien gana.</p>
+      <div class="row">
+        <button class="red" id="btnPlay" style="font-size:18px;min-height:56px">Iniciar juego</button>
+        <label for="ivl" style="margin:0">Cada</label>
+        <select id="ivl" style="min-height:44px;border-radius:12px;padding:0 10px;font:inherit">
+          <option value="6">6 s</option><option value="8">8 s</option><option value="10" selected>10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <span>Gana con:</span>
+        <div class="seg" role="group" aria-label="Modo de juego" id="modes"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="ghost" id="btnNew">Nueva partida</button>
+        <span class="note" id="roundTxt" style="margin:0"></span>
+      </div>
+      <div class="msg hide" id="newConfirm">¿Seguro? Se borran los números cantados y todos reciben un cartón nuevo.
+        <div class="row" style="margin-top:8px"><button class="red" id="newYes">Sí, nueva partida</button><button class="ghost" id="newNo">Cancelar</button></div></div>
+      <p class="note" id="hostErr"></p>
+    </div>
+    <div class="panel">
+      <h2>Ganadores</h2>
+      <div id="winList" class="note" style="margin:0 0 14px">Todavía no hay ganadores.</div>
+      <h2>Jugadores conectados <span class="pill" id="pCount">0</span></h2>
+      <div id="pList" class="recent" style="margin-bottom:16px"></div>
+      <h2>Revisar un cartón</h2>
+      <form id="valForm" class="row">
+        <input id="valName" maxlength="40" placeholder="Nombre exacto del jugador" style="flex:1 1 200px">
+        <button type="submit">Revisar</button>
+      </form>
+      <div class="msg hide" id="valMsg"></div>
+      <div class="card hide" id="valCard" style="margin-top:12px;max-width:360px"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="bigwin hide" id="bigwin"><div><h3 id="bwTitle">¡Bingo!</h3><p id="bwTxt"></p><button class="red" id="bwOk">Listo</button></div></div>
+
+<script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const L='BINGO';
+const GAME='u74kh9v3s1';
+const HOST_HASH=5065094697417702;
+const BROKERS=(new URLSearchParams(location.search).get('broker')||'wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt').split(',');
+const T='bingonav/'+GAME+'/';
+const STAR='<svg viewBox="0 0 24 24"><polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6" fill="#f2c14e"/></svg>';
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeCard(name,round){
+  const r=rng(hash(norm(name)+'#'+round));const cols=[];
+  for(let c=0;c<5;c++){const pool=[];for(let n=c*15+1;n<=c*15+15;n++)pool.push(n);
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    cols.push(pool.slice(0,5))}
+  const g=[];for(let row=0;row<5;row++)for(let c=0;c<5;c++)g.push(row===2&&c===2?0:cols[c][row]);
+  return g}
+const code=(name,round)=>hash(norm(name)+'@'+round).toString(36).slice(-4).toUpperCase();
+const letter=n=>L[Math.floor((n-1)/15)];
+const LINES=[];for(let i=0;i<5;i++){LINES.push([0,1,2,3,4].map(c=>i*5+c));LINES.push([0,1,2,3,4].map(r=>r*5+i))}
+LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+const R=r=>[0,1,2,3,4].map(c=>r*5+c),K=c=>[0,1,2,3,4].map(r=>r*5+c),U=(...a)=>[...new Set(a.flat())];
+const MODES={linea:{label:'Línea',desc:'línea (fila, columna o diagonal)'},esquinas:{label:'4 esquinas',desc:'las 4 esquinas',cells:[0,4,20,24]},
+  L:{label:'Letra L',desc:'la letra L',cells:U(K(0),R(4))},C:{label:'Letra C',desc:'la letra C',cells:U(K(0),R(0),R(4))},
+  O:{label:'Letra O',desc:'la letra O (todo el borde)',cells:U(K(0),K(4),R(0),R(4))},lleno:{label:'Cartón lleno',desc:'cartón lleno',cells:Array.from({length:25},(_,i)=>i)}};
+const modeOf=m=>MODES[m]?m:'linea';
+function patternSvg(m){m=modeOf(m);const on=new Set(m==='linea'?R(2):MODES[m].cells);
+  return '<svg viewBox="0 0 54 54" width="40" height="40" aria-hidden="true">'+Array.from({length:25},(_,i)=>`<rect x="${2+(i%5)*10}" y="${2+Math.floor(i/5)*10}" width="9" height="9" rx="2" fill="${on.has(i)?'#f2c14e':'rgba(255,255,255,.18)'}"/>`).join('')+'</svg>'}
+function check(grid,has,mode){
+  const ok=i=>grid[i]===0||has(grid[i]);mode=modeOf(mode);
+  if(mode!=='linea'){const cs=MODES[mode].cells;return cs.every(ok)?{win:true,cells:cs,txt:MODES[mode].desc}:{win:false}}
+  for(let k=0;k<LINES.length;k++)if(LINES[k].every(ok))return{win:true,cells:LINES[k],txt:k>=10?'diagonal':(k%2===0?'fila '+(k/2+1):'columna '+L[(k-1)/2])};
+  return{win:false}}
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const isHost=hash(location.hash.slice(1))===HOST_HASH;
+let S={name:'',marks:{}};
+let C={round:1,mode:'linea',seed:1,base:0,since:null,ivl:10,winners:[],v:0};
+let G={round:1,called:[],mode:'linea'};
+let live=false,gotState=false,offset=0,claimSent=0;
+const players=new Map(Object.entries(isHost?(store.get('bingo-host-players')||{}):{}));
+const myId=store.get('bingo-id')||Math.random().toString(36).slice(2,10);store.set('bingo-id',myId);
+
+let orderCache={};
+function order(seed){if(!orderCache[seed]){const r=rng(seed);const a=Array.from({length:75},(_,i)=>i+1);for(let i=74;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}orderCache={[seed]:a}}return orderCache[seed]}
+const now=()=>Date.now()+offset;
+function countNow(){const iv=Math.max(3,C.ivl)*1000;let n=C.base;if(C.since)n+=Math.floor(Math.max(0,now()-C.since)/iv);return Math.min(75,n)}
+function progress(){if(!C.since||countNow()>=75)return 0;const iv=Math.max(3,C.ivl)*1000;return(Math.max(0,now()-C.since)%iv)/iv}
+
+function renderCard(el,name,round,opts){
+  const grid=makeCard(name,round);const calledSet=new Set(G.called);
+  const has=opts.has;const res=opts.showWin?check(grid,has,G.mode):{win:false};const win=new Set(res.cells||[]);
+  el.innerHTML=`<div class="top"><span class="who">${esc(name)}</span><span class="code">Cartón ${code(name,round)} · ronda ${round}</span></div><div class="cells">`+
+   [...L].map(x=>`<div class="hd">${x}</div>`).join('')+
+   grid.map((n,i)=>n===0?`<button class="cell free on${win.has(i)?' win':''}" disabled aria-label="Casilla libre">${STAR}</button>`:
+    `<button class="cell${has(n)?' on':''}${calledSet.has(n)?' called':''}${win.has(i)?' win':''}" data-n="${n}" ${opts.click?'':'disabled'} aria-pressed="${has(n)}">${n}</button>`).join('')+`</div>`;
+  return{grid,res}}
+const playerHas=n=>G.called.includes(n)||!!S.marks[n];
+const marksKey=()=>'bingo-marks-'+norm(S.name)+'-'+G.round;
+const roundWinners=()=>C.winners.filter(w=>w.round===C.round);
+
+function render(){
+  $('vReg').classList.toggle('hide',isHost||!!S.name);
+  $('vGame').classList.toggle('hide',!isHost&&!S.name);
+  $('vGame').firstElementChild.classList.toggle('hide',isHost);
+  $('vHost').classList.toggle('hide',!isHost);
+  if(S.name&&!isHost)renderCard($('card'),S.name,G.round,{has:playerHas,click:true,showWin:false});
+  const last=G.called[G.called.length-1];
+  $('lastBall').className='ball'+(last?'':' empty');
+  $('lastBall').innerHTML=last?`<div><small>${letter(last)}</small><b>${last}</b></div>`:`<div><small>¡Ya</small><b>—</b><small>casi!</small></div>`;
+  $('recent').innerHTML=G.called.slice(-6,-1).reverse().map(n=>`<span class="mini">${letter(n)}${n}</span>`).join('');
+  $('cnt').textContent=G.called.length+' de 75 cantados';
+  $('modePill').textContent='Gana con: '+MODES[modeOf(G.mode)].desc;$('patPrev').innerHTML=patternSvg(G.mode);
+  const cs=new Set(G.called);
+  $('board').innerHTML=[...L].map((x,c)=>`<div class="l">${x}</div>`+Array.from({length:15},(_,k)=>{const n=c*15+k+1;return`<span class="${n===last?'last':cs.has(n)?'c':''}">${n}</span>`}).join('')).join('');
+  const w=roundWinners();
+  $('liveNote').textContent=!live?'Conectando con el juego… Si tarda, revisá tu internet. Mientras tanto podés marcar tu cartón tocando los números.':
+    w.length&&!C.since?'¡Hay ganador! Esperá la próxima partida.':
+    C.since?(G.called.length>=75?'Salieron las 75 bolitas.':`En vivo: sale una bolita cada ${C.ivl} segundos y se marca sola en tu cartón.`):(C.base?'Juego en pausa.':'Esperando que empiece el juego…');
+  $('status').textContent=(live?'En vivo':'Conectando…')+' · Ronda '+G.round+(isHost?' · Anfitrión':'');
+  if(isHost){
+    $('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-pressed="${C.mode===k}">${m.label}</button>`).join('');
+    $('roundTxt').textContent='Ronda '+C.round;
+    $('btnPlay').disabled=!live||(!C.since&&C.base>=75);
+    $('btnPlay').textContent=C.since?'Pausar':(C.base?'Continuar':'Iniciar juego');
+    $('ivl').value=String(C.ivl);
+    $('winList').innerHTML=C.winners.length?C.winners.slice().reverse().map(x=>`<div>Ronda ${x.round}: <b>${esc(x.name)}</b> con ${esc(x.txt)} (bolita ${x.count})</div>`).join(''):'Todavía no hay ganadores.';
+    const cut=Date.now()-75000;const act=[...players.entries()].filter(([,p])=>p.t>cut).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+    $('pCount').textContent=act.length;
+    $('pList').innerHTML=act.map(([,p])=>`<span class="pill">${esc(p.name)}</span>`).join('')||'<span class="note" style="margin:0">Nadie todavía. Compartí el link con los jugadores.</span>';
+  }
+}
+
+// ---- network (two public MQTT brokers, same messages on both) ----
+const clients=[];
+function pub(topic,obj,retain){const msg=JSON.stringify(obj);for(const c of clients)if(c.connected)c.publish(T+topic,msg,{qos:1,retain:!!retain})}
+function onMsg(topic,buf){let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(!d||typeof d!=='object')return;
+  const t=topic.slice(T.length);
+  if(t==='state'){if(+d.v>=C.v||!gotState){applyState(d)}}
+  else if(t==='tick'&&!isHost&&Number.isFinite(+d.t)){offset=+d.t-Date.now()}
+  else if(t==='hello'&&isHost&&typeof d.name==='string'&&d.name.length<=40&&typeof d.id==='string'){players.set(d.id.slice(0,20),{name:d.name.trim(),t:Date.now()});store.set('bingo-host-players',Object.fromEntries(players));render()}
+  else if(t==='claim'&&isHost&&typeof d.name==='string')onClaim(d.name.slice(0,40),+d.round);
+  else if(t==='reply'&&!isHost&&typeof d.name==='string'&&norm(d.name)===norm(S.name)&&d.round===G.round&&!d.ok){const m=$('pMsg');m.classList.remove('hide');m.className='msg bad';m.textContent='El sistema revisó tu cartón y todavía no es bingo. ¡Seguí jugando!'}
+}
+function applyState(d){const oldRound=G.round;gotState=true;
+  C={round:+d.round||1,mode:modeOf(d.mode),seed:Number.isFinite(+d.seed)?+d.seed:1,base:Math.max(0,Math.min(75,+d.base||0)),since:Number.isFinite(+d.since)&&d.since?+d.since:null,ivl:Math.max(3,+d.ivl||10),
+    winners:Array.isArray(d.winners)?d.winners.filter(w=>w&&typeof w.name==='string').slice(-50).map(w=>({name:w.name.slice(0,40),txt:String(w.txt||'').slice(0,30),round:+w.round||1,count:+w.count||0})):[],v:+d.v||0};
+  if(isHost)store.set('bingo-host-state',C);
+  if(!isHost&&Number.isFinite(+d.t))offset=+d.t-Date.now();
+  G={round:C.round,mode:C.mode,called:order(C.seed).slice(0,countNow())};spoken=G.called.length;
+  if(G.round!==oldRound&&S.name){S.marks=store.get(marksKey())||{};$('pMsg').classList.add('hide')}
+  showWinner();render()}
+let shownWin='';
+function showWinner(){const w=roundWinners();if(!w.length)return;const key=w.map(x=>x.name+x.round).join('|');if(key===shownWin)return;
+  const first=!shownWin;shownWin=key;if(first&&!S.name&&!isHost)return;
+  const mine=w.some(x=>norm(x.name)===norm(S.name));
+  $('bwTitle').textContent=mine?'¡Ganaste!':'¡Bingo!';
+  $('bwTxt').textContent=w.map(x=>`${x.name} ganó con ${x.txt}.`).join(' ')+(mine?' ¡Felicidades!':'');
+  $('bigwin').classList.remove('hide')}
+function connect(){
+  if(!window.mqtt){setTimeout(connect,500);return}
+  for(const url of BROKERS){
+    const c=mqtt.connect(url,{clientId:'bn_'+myId+'_'+Math.random().toString(36).slice(2,6),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:30});
+    clients.push(c);
+    c.on('connect',()=>{c.subscribe([T+'state',T+'tick',T+'reply'].concat(isHost?[T+'hello',T+'claim']:[]),{qos:1});live=true;render();if(S.name&&!isHost)hello()});
+    c.on('message',onMsg);
+    c.on('close',()=>{live=clients.some(x=>x.connected);render()});
+    c.on('error',()=>{});
+  }
+  if(isHost){const saved=store.get('bingo-host-state');if(saved){setTimeout(()=>{if(!gotState){applyState(saved);pushState()}},4000)}}
+}
+function hello(){if(S.name&&!isHost)pub('hello',{name:S.name,id:myId,round:G.round})}
+setInterval(hello,20000);
+
+// ---- host ----
+function pushState(patch){C={...C,...(patch||{}),v:Date.now()};store.set('bingo-host-state',C);pub('state',{...C,t:Date.now()},true);applyState({...C,t:Date.now()})}
+const pending=new Map();
+function onClaim(name,round){if(round!==C.round)return;
+  const tryIt=late=>{const called=order(C.seed).slice(0,countNow());const r=check(makeCard(name,C.round),n=>called.includes(n),C.mode);
+    if(r.win){if(roundWinners().some(w=>norm(w.name)===norm(name)))return;
+      pushState({winners:[...C.winners,{name,txt:r.txt,round:C.round,count:called.length}],base:called.length,since:null})}
+    else if(!late)setTimeout(()=>tryIt(true),1500);
+    else pub('reply',{name,round:C.round,ok:false})};
+  tryIt(false)}
+if(isHost){
+  setInterval(()=>pub('tick',{t:Date.now()}),5000);
+  setInterval(()=>pub('state',{...C,t:Date.now()},true),30000);
+  $('btnPlay').addEventListener('click',()=>{
+    if(C.since)pushState({base:countNow(),since:null});
+    else if(!C.base)pushState({base:0,since:Date.now()-C.ivl*1000+1500,seed:Math.floor(Math.random()*2**31)});
+    else pushState({since:Date.now()})});
+  $('ivl').addEventListener('change',()=>{const v=+$('ivl').value;if(C.since)pushState({ivl:v,base:countNow(),since:Date.now()});else pushState({ivl:v})});
+  $('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&b.dataset.m!==C.mode)pushState({mode:b.dataset.m})});
+  $('btnNew').addEventListener('click',()=>$('newConfirm').classList.remove('hide'));
+  $('newNo').addEventListener('click',()=>$('newConfirm').classList.add('hide'));
+  $('newYes').addEventListener('click',()=>{$('newConfirm').classList.add('hide');pushState({round:C.round+1,seed:Math.floor(Math.random()*2**31),base:0,since:null});$('valMsg').classList.add('hide');$('valCard').classList.add('hide')});
+  $('valForm').addEventListener('submit',e=>{e.preventDefault();const v=$('valName').value.trim();if(!v)return;
+    const has=n=>G.called.includes(n);const {res}=renderCard($('valCard'),v,G.round,{has,click:false,showWin:true});$('valCard').classList.remove('hide');
+    const m=$('valMsg');m.classList.remove('hide');
+    m.className='msg '+(res.win?'ok':'bad');m.textContent=res.win?`¡Bingo válido! ${v} tiene ${res.txt} (cartón ${code(v,G.round)}).`:`Todavía no es bingo para ${v} (cartón ${code(v,G.round)}). Revisá que el nombre esté escrito igual que en su cartón.`});
+  setInterval(render,15000);
+}
+
+// ---- player ----
+$('regForm').addEventListener('submit',e=>{e.preventDefault();const v=$('nm').value.trim().replace(/\s+/g,' ');if(v.length<3){$('regNote').textContent='Escribí al menos nombre y apellido.';return}
+  S.name=v;S.marks=store.get(marksKey())||{};store.set('bingo-name',v);render();hello()});
+$('btnOut').addEventListener('click',()=>{S.name='';S.marks={};store.set('bingo-name','');$('pMsg').classList.add('hide');render()});
+$('card').addEventListener('click',e=>{const b=e.target.closest('.cell[data-n]');if(!b)return;const n=+b.dataset.n;
+  if(G.called.includes(n))return;S.marks[n]=!S.marks[n];if(!S.marks[n])delete S.marks[n];store.set(marksKey(),S.marks);render()});
+$('btnBingo').addEventListener('click',()=>{
+  const grid=makeCard(S.name,G.round);const r=check(grid,n=>G.called.includes(n),G.mode);const m=$('pMsg');m.classList.remove('hide');
+  if(r.win){
+    if(Date.now()-claimSent<3000)return;claimSent=Date.now();
+    pub('claim',{name:S.name,round:G.round});
+    m.className='msg ok';m.textContent=`¡Tenés ${r.txt}! El sistema está confirmando tu bingo…`;
+    renderCard($('card'),S.name,G.round,{has:playerHas,click:true,showWin:true})}
+  else{m.className='msg bad';m.textContent='Todavía no: necesitás '+MODES[modeOf(G.mode)].desc+' con números cantados.'}});
+$('bwOk').addEventListener('click',()=>$('bigwin').classList.add('hide'));
+
+// speech
+let spoken=0;
+function say(n){if(!$('speak').checked||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(letter(n)+' '+n);u.lang='es-ES';speechSynthesis.speak(u)}catch(e){}}
+$('speak').addEventListener('change',()=>{spoken=G.called.length;if($('speak').checked&&G.called.length)say(G.called[G.called.length-1])});
+function tick(){const n=countNow();
+  if(n!==G.called.length){G={...G,called:order(C.seed).slice(0,n)};render();if(n>spoken&&n-spoken<=2)say(G.called[n-1]);spoken=n}
+  $('barFill').style.width=(progress()*100).toFixed(1)+'%'}
+setInterval(tick,250);
+
+S.name=isHost?'':(store.get('bingo-name')||'');S.marks=S.name?store.get(marksKey())||{}:{};
+if(isHost){const saved=store.get('bingo-host-state');if(saved){C={...C,...saved};G={round:C.round,mode:C.mode,called:order(C.seed).slice(0,countNow())}}}
+render();connect();
+
+// snow
+const cv=$('snow'),cx=cv.getContext('2d');let fl=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.min(90,innerWidth/12)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.5,s:.3+Math.random()*.8}))}
+rs();addEventListener('resize',rs);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){(function snow(){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='rgba(255,255,255,.75)';
+  for(const f of fl){f.y+=f.s;f.x+=Math.sin(f.y/40)*.3;if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  requestAnimationFrame(snow)})()}
+}
+</script>
+</body>
+</html>
